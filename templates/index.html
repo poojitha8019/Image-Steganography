@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f5f7fb">
+  <title>Image Steganography — Hide a message in plain sight</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+  <script src="{{ url_for('static', filename='app.js') }}" defer></script>
+</head>
+<body>
+  <div class="page-shell">
+    <header class="topbar">
+      <a class="brand" href="/" aria-label="Image Steganography home">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none"><path d="M4 5.75A1.75 1.75 0 0 1 5.75 4h12.5A1.75 1.75 0 0 1 20 5.75v12.5A1.75 1.75 0 0 1 18.25 20H5.75A1.75 1.75 0 0 1 4 18.25V5.75Z" stroke="currentColor" stroke-width="1.7"/><circle cx="9" cy="9" r="1.5" fill="currentColor"/><path d="m5 17 4.2-4.1a1.2 1.2 0 0 1 1.68 0l1.42 1.38 2.2-2.1a1.2 1.2 0 0 1 1.68 0L20 16" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </span>
+        <span>quiet<span class="brand-accent">pixel</span></span>
+      </a>
+      <a class="top-link" href="#how-it-works">How it works <span aria-hidden="true">↗</span></a>
+    </header>
+
+    <main>
+      <section class="hero" aria-labelledby="page-title">
+        <div class="eyebrow"><span class="eyebrow-dot"></span> A little privacy, pixel by pixel</div>
+        <h1 id="page-title">Hide a message<br>in <span>plain sight.</span></h1>
+        <p class="hero-copy">Tuck a private note inside an image, or reveal one that’s already there. Your image does the talking.</p>
+        <div class="hero-note">
+          <span class="note-icon" aria-hidden="true">✳</span>
+          <span>Everything happens right here on this server. Files aren’t saved.</span>
+        </div>
+      </section>
+
+      <section class="workspace" aria-label="Encode or decode a message">
+        <div class="workspace-heading">
+          <div>
+            <p class="section-kicker">YOUR WORKSPACE</p>
+            <h2>What would you like to do?</h2>
+          </div>
+          <div class="mode-switch" role="tablist" aria-label="Choose an action">
+            <button class="mode-button active" id="encode-tab" role="tab" aria-selected="true" aria-controls="encode-panel" data-mode="encode">Hide a message</button>
+            <button class="mode-button" id="decode-tab" role="tab" aria-selected="false" aria-controls="decode-panel" data-mode="decode">Reveal a message</button>
+          </div>
+        </div>
+
+        <section class="work-panel" id="encode-panel" role="tabpanel" aria-labelledby="encode-tab">
+          <form id="encode-form" enctype="multipart/form-data">
+            <div class="form-layout">
+              <div class="form-main">
+                <label class="field-label" for="encode-image">1. Choose your cover image <span>PNG only</span></label>
+                <label class="dropzone" for="encode-image" id="encode-dropzone">
+                  <input id="encode-image" name="image" type="file" accept="image/png,.png" required>
+                  <span class="upload-icon" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none"><path d="M12 16V4m0 0L7.5 8.5M12 4l4.5 4.5M5 14.5v3A2.5 2.5 0 0 0 7.5 20h9a2.5 2.5 0 0 0 2.5-2.5v-3" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                  </span>
+                  <span class="drop-title">Drop your image here</span>
+                  <span class="drop-subtitle">or <span>browse files</span> to upload</span>
+                  <span class="file-meta">PNG · up to 16 MB</span>
+                  <span class="selected-file" id="encode-file-name" aria-live="polite"></span>
+                </label>
+
+                <label class="field-label message-label" for="message">2. Write your secret message</label>
+                <textarea id="message" name="message" rows="5" maxlength="1000000" placeholder="Type something only the right person should read…" required></textarea>
+                <div class="textarea-footer"><span>Your message is stored in the image, not on our servers.</span><span id="char-count">0 characters</span></div>
+              </div>
+
+              <aside class="side-card">
+                <div class="side-card-icon" aria-hidden="true">✦</div>
+                <h3>Small changes.<br>Big secret.</h3>
+                <p>We use least significant bit (LSB) encoding to make subtle changes to pixel colors. Your image will look the same to the naked eye.</p>
+                <div class="side-divider"></div>
+                <div class="side-stat"><span class="stat-check">✓</span><span>Original image is never modified</span></div>
+                <div class="side-stat"><span class="stat-check">✓</span><span>Download a fresh PNG copy</span></div>
+                <div class="side-stat"><span class="stat-check">✓</span><span>No account, no files saved</span></div>
+              </aside>
+            </div>
+            <div class="form-actions">
+              <div class="form-hint"><span class="hint-lock" aria-hidden="true">⌑</span> PNG images work best. Larger images can hold longer messages.</div>
+              <button class="primary-button" type="submit"><span>Hide message in image</span><span aria-hidden="true">→</span></button>
+            </div>
+            <div class="status-message" id="encode-status" role="status" aria-live="polite"></div>
+          </form>
+        </section>
+
+        <section class="work-panel hidden" id="decode-panel" role="tabpanel" aria-labelledby="decode-tab" hidden>
+          <form id="decode-form" enctype="multipart/form-data">
+            <div class="decode-layout">
+              <div>
+                <label class="field-label" for="decode-image">Choose an encoded PNG image <span>PNG only</span></label>
+                <label class="dropzone decode-dropzone" for="decode-image" id="decode-dropzone">
+                  <input id="decode-image" name="image" type="file" accept="image/png,.png" required>
+                  <span class="upload-icon" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none"><path d="M12 16V4m0 0L7.5 8.5M12 4l4.5 4.5M5 14.5v3A2.5 2.5 0 0 0 7.5 20h9a2.5 2.5 0 0 0 2.5-2.5v-3" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                  </span>
+                  <span class="drop-title">Drop your encoded image here</span>
+                  <span class="drop-subtitle">or <span>browse files</span> to upload</span>
+                  <span class="file-meta">PNG · up to 16 MB</span>
+                  <span class="selected-file" id="decode-file-name" aria-live="polite"></span>
+                </label>
+              </div>
+              <aside class="side-card decode-side-card">
+                <div class="side-card-icon" aria-hidden="true">⌕</div>
+                <h3>There’s more<br>than meets the eye.</h3>
+                <p>Upload an image created with Quiet Pixel to read its hidden message. The image is checked here and then discarded.</p>
+                <div class="side-divider"></div>
+                <div class="side-stat"><span class="stat-check">✓</span><span>Only compatible PNGs can be read</span></div>
+                <div class="side-stat"><span class="stat-check">✓</span><span>Decoded text stays in your browser</span></div>
+              </aside>
+            </div>
+            <div class="form-actions">
+              <div class="form-hint"><span class="hint-lock" aria-hidden="true">⌑</span> Only images encoded with this app can be decoded.</div>
+              <button class="primary-button" type="submit"><span>Reveal hidden message</span><span aria-hidden="true">→</span></button>
+            </div>
+            <div class="status-message" id="decode-status" role="status" aria-live="polite"></div>
+            <div class="result-card hidden" id="decode-result">
+              <div class="result-heading"><span class="result-check" aria-hidden="true">✓</span><div><p class="section-kicker">MESSAGE FOUND</p><h3>Your hidden message</h3></div></div>
+              <pre id="decoded-message"></pre>
+              <button class="copy-button" id="copy-message" type="button">Copy message <span aria-hidden="true">⧉</span></button>
+            </div>
+          </form>
+        </section>
+      </section>
+
+      <section class="how-section" id="how-it-works">
+        <div class="how-heading"><p class="section-kicker">A SIMPLE LITTLE TRICK</p><h2>How it works</h2></div>
+        <div class="steps">
+          <article class="step"><span class="step-number">01</span><div><h3>Pick an image</h3><p>Choose a PNG. Bigger images can carry more text.</p></div></article>
+          <article class="step"><span class="step-number">02</span><div><h3>Add your message</h3><p>We encode it into the image’s color data, one tiny bit at a time.</p></div></article>
+          <article class="step"><span class="step-number">03</span><div><h3>Share the image</h3><p>Download your new PNG, then share it like any other image.</p></div></article>
+        </div>
+        <p class="security-note"><span aria-hidden="true">ⓘ</span> Steganography hides the existence of a message; it does not encrypt it. Avoid using it for sensitive information unless you encrypt the text first.</p>
+      </section>
+    </main>
+
+    <footer><span class="footer-brand">quiet<span class="brand-accent">pixel</span></span><span>Made for messages that prefer a little subtlety.</span></footer>
+  </div>
+</body>
+</html>
